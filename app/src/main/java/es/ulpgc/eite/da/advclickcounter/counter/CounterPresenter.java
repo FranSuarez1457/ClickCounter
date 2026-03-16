@@ -29,7 +29,6 @@ public class CounterPresenter implements CounterContract.Presenter {
 
         // initialize the state
         state = new CounterState();
-        // TODO: insert code if necessary
     }
 
     @Override
@@ -38,9 +37,7 @@ public class CounterPresenter implements CounterContract.Presenter {
 
         // get back the state
         state = mediator.getCounterState();
-
-        // update the model
-        // TODO: insert code if necessary
+        model.updateOnRestartScreen(state.counterVal, state.numOfClicks);
     }
 
     @Override
@@ -48,15 +45,19 @@ public class CounterPresenter implements CounterContract.Presenter {
         Log.e(TAG, "onResumeCalled()");
 
         // use passed state if is necessary
-        ClicksToCounterState savedState = getStateFroNextScreen();
+        ClicksToCounterState savedState = mediator.getClicksToCounterState();
         if (savedState != null) {
-
             // update the model
-            // TODO: insert code if necessary
+            model.updateWithDataFromClicksScreen(savedState.numOfClicks);
         }
 
         // call the model and update the state
-        // TODO: insert code if necessary
+        state.counterVal = model.getStoredCounter();
+        state.numOfClicks = model.getStoredClicks();
+
+        state.isResetEnabled = (state.counterVal > 0);
+        state.isClicksEnabled = (state.numOfClicks > 0);
+        state.isIncrEnabled = true;
 
         // update the view
         view.get().refreshWithDataUpdated(state);
@@ -66,8 +67,6 @@ public class CounterPresenter implements CounterContract.Presenter {
     @Override
     public void onBackPressed() {
         Log.e(TAG, "onBackPressed()");
-
-        // TODO: insert code if necessary
     }
 
     @Override
@@ -88,7 +87,15 @@ public class CounterPresenter implements CounterContract.Presenter {
     public void onIncrementPressed() {
         Log.e(TAG, "onIncrementPressed()");
 
-        // TODO: insert code if necessary
+        model.incrementCounter();
+
+        state.counterVal = model.getStoredCounter();
+        state.numOfClicks = model.getStoredClicks();
+
+        state.isResetEnabled = (state.counterVal > 0);
+        state.isClicksEnabled = (state.numOfClicks > 0);
+
+        view.get().refreshWithDataUpdated(state);
     }
 
 
@@ -96,24 +103,22 @@ public class CounterPresenter implements CounterContract.Presenter {
     public void onResetPressed() {
         Log.e(TAG, "onResetPressed()");
 
-        // TODO: insert code if necessary
+        model.resetCounter();
+
+        state.counterVal = model.getStoredCounter();
+        state.isResetEnabled = (state.counterVal > 0);
+
+        view.get().refreshWithDataUpdated(state);
     }
 
     @Override
     public void onClicksPressed() {
         Log.e(TAG, "onClicksPressed()");
 
-        // TODO: insert code if necessary
+        mediator.setCounterToClicksState(new CounterToClicksState(model.getStoredClicks()));
+        view.get().navigateToNextScreen();
     }
 
-
-    private void passStateToNextScreen(CounterToClicksState state) {
-        mediator.setCounterToClicksState(state);
-    }
-
-    private ClicksToCounterState getStateFroNextScreen() {
-        return mediator.getClicksToCounterState();
-    }
 
     @Override
     public void injectView(WeakReference<CounterContract.View> view) {

@@ -28,16 +28,6 @@ public class ClicksPresenter implements ClicksContract.Presenter {
 
         // initialize the state
         state = new ClicksState();
-        // TODO: insert code if necessary
-
-        // use passed state if is necessary
-        CounterToClicksState savedState = getStateFromPreviousScreen();
-        if (savedState != null) {
-
-            // update the model if is necessary
-            // TODO: insert code if necessary
-        }
-
     }
 
     @Override
@@ -46,28 +36,32 @@ public class ClicksPresenter implements ClicksContract.Presenter {
 
         // get back the state
         state = mediator.getClicksState();
-
-        // update the model if is necessary
-        // TODO: insert code if necessary
+        model.updateOnRestartScreen(state.numOfClicks);
     }
 
     @Override
     public void onResumeCalled() {
         Log.e(TAG, "onResumeCalled()");
 
-        // call the model and set view state
-        // TODO: insert code if necessary
+        // use passed state if is necessary
+        CounterToClicksState savedState = getStateFromPreviousScreen();
+        if (savedState != null) {
+            model.updateWithDataFromPreviousScreen(savedState.numOfClicks);
+        }
+
+        // call the model and update the state
+        state.numOfClicks = model.getStoredClicks();
+        state.isClearEnabled = (state.numOfClicks > 0);
 
         // update the view
         view.get().refreshWithDataUpdated(state);
-
     }
 
     @Override
     public void onBackPressed() {
         Log.e(TAG, "onBackPressed()");
 
-        // TODO: insert code if necessary
+        passStateToPreviousScreen(new ClicksToCounterState(model.getStoredClicks()));
     }
 
     @Override
@@ -87,8 +81,11 @@ public class ClicksPresenter implements ClicksContract.Presenter {
     public void onClearPressed() {
         Log.e(TAG, "onClearPressed()");
 
-        // TODO: insert code if necessary
+        model.resetClicks();
+        state.numOfClicks = model.getStoredClicks();
+        state.isClearEnabled = (state.numOfClicks > 0);
 
+        view.get().refreshWithDataUpdated(state);
     }
 
     private CounterToClicksState getStateFromPreviousScreen() {

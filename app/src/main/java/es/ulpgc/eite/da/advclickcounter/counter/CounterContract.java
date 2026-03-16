@@ -10,7 +10,6 @@ public interface CounterContract {
         void refreshWithDataUpdated(CounterViewModel viewModel);
 
         void navigateToNextScreen();
-
     }
 
     interface Presenter {

@@ -7,6 +7,8 @@ public class CounterModel implements CounterContract.Model {
     private Integer counterVal;
     private Integer numOfClicks;
 
+
+
     public CounterModel() {
         counterVal = 0;
         numOfClicks = 0;
@@ -30,6 +32,8 @@ public class CounterModel implements CounterContract.Model {
         // Log.e(TAG, "updateOnRestartScreen()");
 
         // TODO: include code if necessary
+        counterVal = counter;
+        numOfClicks = clicks;
     }
 
     @Override
@@ -37,6 +41,8 @@ public class CounterModel implements CounterContract.Model {
         // Log.e(TAG, "updateWithDataFromClicksScreen()");
 
         // TODO: include code if necessary
+        numOfClicks = number;
+
     }
 
 
@@ -44,6 +50,13 @@ public class CounterModel implements CounterContract.Model {
     public void incrementCounter() {
 
         // TODO: include code if necessary
+        if (counterVal < 9){
+            counterVal++;
+            numOfClicks++;
+        }else{
+            counterVal = 0;
+            numOfClicks++;
+        }
     }
 
     @Override
